@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.21)
+project(lua-shm VERSION 1.0.0 LANGUAGES C CXX)
+
+if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+  message(FATAL_ERROR "lua-shm currently supports 64-bit Windows")
+endif()
+
+if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+  set(CMAKE_INSTALL_PREFIX "${PROJECT_SOURCE_DIR}/installs" CACHE PATH "Install directory" FORCE)
+endif()
+
+add_library(shm SHARED src/shm.cpp)
+target_compile_features(shm PRIVATE cxx_std_17)
+target_compile_definitions(shm PRIVATE SHM_BUILD WIN32_LEAN_AND_MEAN NOMINMAX)
+target_include_directories(shm PUBLIC include)
+set_target_properties(shm PROPERTIES PREFIX "")
+if(MSVC)
+  target_compile_options(shm PRIVATE /W4 /utf-8)
+endif()
+
+install(TARGETS shm RUNTIME DESTINATION . ARCHIVE DESTINATION lib)
+install(FILES include/shm.h DESTINATION include)
+install(FILES README.md LICENSE DESTINATION .)
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(test_native tests/native.c)
+  target_link_libraries(test_native PRIVATE shm)
+  add_test(NAME native COMMAND test_native)
+endif()

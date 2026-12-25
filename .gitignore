@@ -1,0 +1,5 @@
+/build*/
+/installs/
+__pycache__/
+.vs/
+*.user
